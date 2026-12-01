@@ -1,0 +1,46 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{% url 'admin:invitaciones_invitado_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p>Selecciona la invitación y carga un archivo Excel <code>.xlsx</code> con las columnas <code>nombre</code> y <code>cupoPersonas</code>. Cada fila creará un invitado con su enlace único.</p>
+  <p><a class="button" href="{{ template_url }}">Descargar plantilla Excel</a></p>
+
+  {% if errors %}
+  <div class="messagelist">
+    {% for error in errors %}<div class="error">{{ error }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <fieldset class="module aligned">
+      {% for field in form %}
+      <div class="form-row{% if field.errors %} errors{% endif %}">
+        <div>
+          {{ field.errors }}
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </fieldset>
+    <div class="submit-row">
+      <input type="submit" value="Importar invitados" class="default">
+      <a href="{% url 'admin:invitaciones_invitado_changelist' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

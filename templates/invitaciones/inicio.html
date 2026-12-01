@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4eee5">
+  <title>{% if invitacion %}{{ invitacion.nombre_pareja }} | Invitación{% else %}Una invitación especial{% endif %}</title>
+  <style>
+    :root { --ink: #41352f; --wine: #542a37; --paper: #f4f3f0; --script: 'Segoe Script', 'Bradley Hand', cursive; --serif: Georgia, 'Times New Roman', serif; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body { min-height: 100vh; min-height: 100svh; overflow: hidden; display: grid; place-items: center; color: var(--ink); background: var(--paper); font-family: var(--serif); }
+    .scene { --ink:var(--color-texto, #41352f); --wine:var(--color-titulos, #542a37); position: relative; width: min(100%, 620px); height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; background: var(--paper); isolation: isolate; }
+    @media (min-width: 768px) { .scene { width:min(100%,520px); box-shadow:0 0 38px #41352f2e; } }
+    .poster { position: absolute; inset: 0; overflow: hidden; background: #f4f3f0; }
+    .background-photo { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+    .background-overlay { position: absolute; z-index: 1; inset: 0; background: #f8f7f3a8; }
+    .photo-frame { position: absolute; z-index: 2; top: 3%; right: 4%; display: block; width: 74%; height: 41%; overflow: hidden; margin: 0; padding: 9px; border: 1px solid #e6e2da; background: #fffdf9; box-shadow: 0 10px 26px #4d3e2d24; transform: rotate(5deg); }
+    .photo-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .photo-placeholder { display: grid; place-items: center; background: #e9e8e4; color: #8b8880; font-size: 42px; }
+    .circle-frame, .invite-copy { position: absolute; top: 31%; left: 0; width: min(66%, 350px); aspect-ratio: 1; border-radius: 50%; }
+    .circle-frame { z-index: 3; border: 1px solid #bcb8ae; background: radial-gradient(circle, #ffffff 0 69%, #e8e7e2 70% 70.5%, #fff 71% 73%, #bcb8ae 73.4% 74%, #f7f7f4 74.5% 100%); box-shadow: 0 0 0 5px #ffffffb8, 0 9px 22px #4a463d1c; }
+    .invite-copy { z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px clamp(15px, 4vw, 34px); background: #ffffffde; text-align: center; }
+    .invite-copy .eyebrow { margin: 0 0 10px; color: var(--color-texto, #64584b); font: 10px/1.45 var(--serif); letter-spacing: .1em; text-transform: uppercase; }
+    .invite-copy h1 { max-width: 100%; margin: 0; color: var(--color-titulos, var(--wine)); font: clamp(29px, 7vw, 48px)/1.02 var(--script); font-weight: 400; letter-spacing: -.035em; overflow-wrap: anywhere; }
+    .date-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 15px; color: var(--color-texto, #514a42); font: 11px Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+    .date-row span:nth-child(2) { padding: 0 9px; border-right: 1px dotted #88857c; border-left: 1px dotted #88857c; font-size: 20px; }
+    .time { display: flex; align-items: center; gap: 6px; margin: 5px 0 0; color: #655a4c; font: 12px var(--serif); }
+    .time::before { color: #89867e; content: '◷'; font-size: 17px; }
+    .recipient { position: absolute; z-index: 5; top: 70%; right: 18px; left: 18px; text-align: center; }
+    .recipient-label { margin: 0 0 2px; color: var(--color-acento, #8c887e); font: 25px/1.1 var(--serif); letter-spacing: .1em; }
+    .recipient-name { max-width: 100%; margin: 0; color: var(--color-titulos, var(--wine)); font: clamp(25px, 6.3vw, 39px)/1.15 var(--script); overflow-wrap: anywhere; }
+    .open-button { position: absolute; z-index: 8; bottom: max(5%, env(safe-area-inset-bottom)); left: 50%; display: inline-flex; min-width: 225px; min-height: 54px; align-items: center; justify-content: center; gap: 13px; padding: 14px 26px; border: 1px solid #c5a66f; border-radius: 999px; background: var(--color-botones, #542a37); box-shadow: 0 7px 20px #4d2b3b3b, inset 0 1px #ffffff42; color: #fffaf2; font: 11px Arial, sans-serif; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; transform: translateX(-50%); transition: background .2s ease, box-shadow .2s ease, transform .2s ease; }
+    .open-button:hover { filter:brightness(.9); box-shadow: 0 10px 23px #4d2b3b4d, inset 0 1px #ffffff5c; transform: translate(-50%, -2px); }
+    .open-button:focus-visible, .admin-link:focus-visible { outline: 3px solid #9c8e79; outline-offset: 4px; }
+    .button-heart { color: #dfc997; font-size: 17px; line-height: 1; }
+    .admin-link { color: var(--wine); font-size: 14px; }
+    .no-invitation { position: absolute; z-index: 9; inset: 0; display: grid; place-content: center; gap: 16px; padding: 24px; background: #fbf7f0ee; text-align: center; }
+    .no-invitation h1 { margin: 0; color: var(--wine); font-size: 30px; font-weight: 400; }
+    .no-invitation p { margin: 0; color: #6d665d; }
+    .scene.is-ready .photo-frame { animation: photo-arrive .5s .04s both cubic-bezier(.2,.75,.2,1); }
+    .scene.is-ready .invite-copy { animation: copy-arrive .55s .1s both ease-out; }
+    .scene.is-ready .recipient { animation: copy-arrive .55s .16s both ease-out; }
+    @keyframes photo-arrive { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+    @keyframes copy-arrive { from { opacity: 0; translate: 0 7px; } to { opacity: 1; translate: 0 0; } }
+    .loading-screen { position: fixed; z-index: 20; inset: 0; display: grid; align-content: center; justify-items: center; gap: 14px; background: var(--paper); color: var(--color-texto, #675b50); opacity: 0; visibility: hidden; transition: opacity .12s ease, visibility .12s ease; }
+    .loading-screen p { margin: 0; font: 10px Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase; }
+    .loader-mark { position: relative; display: grid; width: 48px; aspect-ratio: 1; place-items: center; border: 1px solid #cdbb9b; border-radius: 50%; color: var(--color-botones, var(--wine)); font-size: 18px; }
+    .loader-mark::before { position: absolute; inset: -4px; border: 2px solid transparent; border-top-color: #88857c; border-right-color: #d4d1ca; border-radius: 50%; content: ''; animation: spin .85s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .scene.is-loading .loading-screen { opacity: 1; visibility: visible; }
+    .scene.is-loading .open-button { opacity: .2; pointer-events: none; }
+    @media (max-width: 600px) {
+      .scene { width: 100%; }
+      .photo-frame { width: 76%; height: 40%; }
+      .circle-frame, .invite-copy { width: min(66%, 350px); }
+      .invite-copy { padding: 20px 16px; }
+      .invite-copy .eyebrow { margin-bottom: 8px; font-size: 9px; }
+      .invite-copy h1 { font-size: clamp(28px, 7vw, 42px); }
+      .date-row { gap: 7px; margin-top: 11px; font-size: 10px; }
+      .recipient { top: 70%; }
+      .recipient-label { font-size: 23px; }
+      .recipient-name { font-size: clamp(24px, 6vw, 35px); }
+    }
+    @media (max-height: 700px) {
+      .photo-frame { height: 37%; }
+      .circle-frame, .invite-copy { top: 28%; width: min(57%, 300px); }
+      .recipient { top: 67%; }
+      .open-button { bottom: max(3%, env(safe-area-inset-bottom)); min-height: 48px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+  </style>
+</head>
+<body{% if invitacion %} style="--color-titulos: {{ invitacion.color_titulos }}; --color-texto: {{ invitacion.color_texto }}; --color-acento: {{ invitacion.color_acento }}; --color-botones: {{ invitacion.color_botones }}"{% endif %}>
+  <main class="scene is-ready" id="scene"{% if invitacion %} style="--color-titulos: {{ invitacion.color_titulos }}; --color-texto: {{ invitacion.color_texto }}; --color-acento: {{ invitacion.color_acento }}; --color-botones: {{ invitacion.color_botones }}"{% endif %}>
+    {% if invitacion %}
+      <div class="poster">
+        {% if invitacion.foto_fondo %}<img class="background-photo" src="{{ invitacion.foto_fondo.url }}" alt="" aria-hidden="true" loading="eager">{% endif %}
+        <div class="background-overlay" aria-hidden="true"></div>
+        {% if invitacion.foto_inicio %}<figure class="photo-frame"><img src="{{ invitacion.foto_inicio.url }}" alt="{{ invitacion.nombre_pareja }}" loading="eager"></figure>
+        {% else %}<div class="photo-frame photo-placeholder" aria-hidden="true">♡</div>{% endif %}
+        <div class="circle-frame" aria-hidden="true"></div>
+        <section class="invite-copy" aria-label="Datos de la invitación">
+          <p class="eyebrow">Estás invitado<br>a nuestra boda</p>
+          <h1>{{ invitacion.nombre_pareja }}</h1>
+          <div class="date-row" aria-label="Fecha de la boda"><span>{{ invitacion.fecha_boda|date:"M" }}</span><span>{{ invitacion.fecha_boda|date:"d" }}</span><span>{{ invitacion.fecha_boda|date:"Y" }}</span></div>
+          <div class="time">{{ invitacion.fecha_boda|date:"H:i" }}</div>
+        </section>
+        {% if destinatario %}<section class="recipient" aria-label="Destinatario de la invitación">
+          <p class="recipient-label">Para</p>
+          <p class="recipient-name">{{ destinatario }}</p>
+        </section>{% endif %}
+        <button class="open-button" id="open-invitation" type="button" data-destination="{{ invitacion.get_absolute_url }}?invitado={{ invitado.codigo }}"><span>Abrir invitación</span><span class="button-heart" aria-hidden="true">♡</span></button>
+      </div>
+      <div class="loading-screen" id="loading-screen" role="status" aria-live="polite" aria-hidden="true">
+        <span class="loader-mark" aria-hidden="true">♡</span>
+        <p>Preparando tu invitación</p>
+        {% if destinatario %}<p>Para {{ destinatario }}</p>{% endif %}
+      </div>
+    {% else %}
+      <section class="no-invitation">
+        <h1>{% if link_invalido %}Enlace de invitación no válido{% elif requiere_invitado %}Tu invitación es personal{% else %}Una invitación especial{% endif %}</h1>
+        <p>{% if link_invalido %}Este enlace de invitado no está activo. Pide que te envíen uno nuevo.{% elif requiere_invitado %}Abre el enlace individual que recibiste para ver la invitación.{% else %}Todavía no hay invitaciones activas.{% endif %}</p>
+        {% if not link_invalido and not requiere_invitado %}<a class="admin-link" href="{% url 'admin:index' %}">Crear una invitación</a>{% endif %}
+      </section>
+    {% endif %}
+  </main>
+  {% if invitacion %}
+  <script>
+    const openButton = document.getElementById("open-invitation");
+    openButton.addEventListener("click", () => {
+      const scene = document.getElementById("scene");
+      const loader = document.getElementById("loading-screen");
+      scene.classList.add("is-loading");
+      loader.setAttribute("aria-hidden", "false");
+      openButton.disabled = true;
+      requestAnimationFrame(() => {
+        window.setTimeout(() => { window.location.assign(openButton.dataset.destination); }, 120);
+      });
+    });
+  </script>
+  {% endif %}
+</body>
+</html>

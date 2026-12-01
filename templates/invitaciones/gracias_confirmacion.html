@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3efe9">
+  <title>Gracias | {{ invitacion.nombre_pareja }}</title>
+  <style>
+    :root { --paper:#f3efe9; --ink:#39362f; --muted:#79756b; --accent:#828875; --serif:Georgia,'Times New Roman',serif; --script:'Segoe Script','Bradley Hand',cursive; }
+    * { box-sizing:border-box; }
+    html,body { width:100%; min-height:100%; margin:0; }
+    body { min-height:100vh; min-height:100svh; display:grid; place-items:center; padding:20px; color:var(--color-texto,var(--ink)); background:var(--paper); font:16px/1.7 var(--serif); }
+    .thanks-page { position:relative; display:grid; width:min(100%,760px); min-height:min(820px,calc(100svh - 40px)); place-items:center; overflow:hidden; padding:clamp(28px,7vw,72px); border:1px solid #e6dfd4; border-radius:22px; background-color:var(--paper); background-image:linear-gradient(#f7f4ee80,#f7f4ee80),var(--thanks-image,none); background-position:center; background-repeat:no-repeat; background-size:100% 100%; box-shadow:0 18px 54px #40362818; text-align:center; }
+    @media (min-width: 768px) { .thanks-page { width:min(100%,520px); } }
+    .thanks-content { position:relative; z-index:1; width:min(100%,520px); }
+    .thanks-heart { margin:0 0 14px; color:var(--color-acento,var(--accent)); font-size:46px; line-height:1; }
+    .thanks-eyebrow { margin:0 0 12px; color:var(--color-acento,var(--accent)); font:10px Arial,sans-serif; letter-spacing:.2em; text-transform:uppercase; }
+    h1 { margin:0; color:var(--color-titulos,var(--ink)); font:clamp(30px,7vw,54px)/1.15 var(--serif); font-weight:400; }
+    .thanks-name { margin:14px 0 8px; color:var(--color-titulos,var(--ink)); font:italic clamp(25px,6vw,39px)/1.2 var(--script); }
+    .thanks-message { margin:0; color:var(--color-texto,var(--muted)); font-size:16px; }
+    .thanks-notice { margin:16px auto 0; color:#8a514b; font-size:13px; }
+    .thanks-divider { width:76px; height:1px; margin:24px auto; background:var(--color-acento,var(--accent)); }
+    .thanks-couple { margin:0; color:var(--color-texto,var(--muted)); font-size:12px; letter-spacing:.13em; text-transform:uppercase; }
+    @media (max-width:480px) { .thanks-page { min-height:calc(100svh - 24px); border-radius:16px; padding:26px 20px; } }
+  </style>
+</head>
+<body style="--color-titulos:{{ invitacion.color_titulos }}; --color-texto:{{ invitacion.color_texto }}; --color-acento:{{ invitacion.color_acento }};{% if invitacion.fondo_gracias %} --thanks-image:url('{{ invitacion.fondo_gracias.url }}');{% endif %}">
+  <main class="thanks-page" aria-labelledby="thanks-title">
+    <section class="thanks-content">
+      <p class="thanks-heart" aria-hidden="true">♡</p>
+      <p class="thanks-eyebrow">{{ invitado.nombre }}</p>
+      {% if confirmacion.estado == "asistire" %}
+        <h1 id="thanks-title">¡Gracias por confirmar!</h1>
+        <p class="thanks-message">Agradecemos que nos acompañes. Nos alegra mucho compartir este día contigo.</p>
+      {% else %}
+        <h1 id="thanks-title">Gracias por responder</h1>
+        <p class="thanks-message">Agradecemos que nos hayas avisado. Guardamos tu respuesta con mucho cariño.</p>
+      {% endif %}
+      {% for message in messages %}<p class="thanks-notice" role="status">{{ message }}</p>{% endfor %}
+      <div class="thanks-divider" aria-hidden="true"></div>
+      <p class="thanks-couple">{{ invitacion.nombre_pareja }}</p>
+    </section>
+  </main>
+</body>
+</html>
