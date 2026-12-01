@@ -12,6 +12,7 @@ from django.utils.text import slugify
 from zipfile import BadZipFile
 
 from openpyxl import Workbook, load_workbook
+from openpyxl.styles import Font, PatternFill
 from openpyxl.utils.exceptions import InvalidFileException
 
 from .models import ColorEvitar, Confirmacion, EjemploVestimenta, Invitacion, Invitado, Momento, Recuerdo
@@ -307,3 +308,69 @@ class ConfirmacionAdmin(admin.ModelAdmin):
     list_filter = ("estado", "invitacion")
     search_fields = ("nombre_invitado", "correo")
     readonly_fields = ("codigo", "creada")
+
+    def get_urls(self):
+        custom_urls = [
+            path(
+                "reporte-asistentes.xlsx",
+                self.admin_site.admin_view(self.reporte_asistentes),
+                name="invitaciones_confirmacion_reporte_asistentes",
+            ),
+        ]
+        return custom_urls + super().get_urls()
+
+    def changelist_view(self, request, extra_context=None):
+        extra_context = extra_context or {}
+        extra_context["attendance_report_url"] = reverse("admin:invitaciones_confirmacion_reporte_asistentes")
+        return super().changelist_view(request, extra_context=extra_context)
+
+    def reporte_asistentes(self, request):
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+
+        confirmaciones = self.get_queryset(request).filter(
+            estado=Confirmacion.Estado.ASISTIRE
+        ).select_related("invitacion").order_by("invitacion__nombre_pareja", "nombre_invitado")
+        invitation_id = request.GET.get("invitacion__id__exact")
+        if invitation_id:
+            confirmaciones = confirmaciones.filter(invitacion_id=invitation_id)
+
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = "Asistentes confirmados"
+        sheet.append(("Invitación", "Nombre del invitado", "Personas confirmadas"))
+
+        total_personas = 0
+        total_respuestas = 0
+        for confirmacion in confirmaciones:
+            sheet.append((
+                confirmacion.invitacion.nombre_pareja,
+                confirmacion.nombre_invitado,
+                confirmacion.cantidad_personas,
+            ))
+            sheet.cell(sheet.max_row, 1).data_type = "s"
+            sheet.cell(sheet.max_row, 2).data_type = "s"
+            total_personas += confirmacion.cantidad_personas
+            total_respuestas += 1
+
+        sheet.append(("", "TOTAL DE PERSONAS", total_personas))
+        sheet.append(("INVITADOS QUE CONFIRMARON", total_respuestas, ""))
+        for cell in sheet[1]:
+            cell.font = Font(bold=True, color="FFFFFF")
+            cell.fill = PatternFill("solid", fgColor="542A37")
+        for row in sheet.iter_rows(min_row=sheet.max_row - 1, max_row=sheet.max_row):
+            for cell in row:
+                cell.font = Font(bold=True)
+        sheet.freeze_panes = "A2"
+        sheet.auto_filter.ref = f"A1:C{max(1, sheet.max_row - 2)}"
+        for column, width in {"A": 32, "B": 36, "C": 25}.items():
+            sheet.column_dimensions[column].width = width
+
+        output = BytesIO()
+        workbook.save(output)
+        response = HttpResponse(
+            output.getvalue(),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        response["Content-Disposition"] = 'attachment; filename="reporte-asistentes-confirmados.xlsx"'
+        return response

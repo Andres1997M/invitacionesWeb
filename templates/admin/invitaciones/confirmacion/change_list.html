@@ -1,0 +1,7 @@
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+
+{% block object-tools-items %}
+  <li><a href="{{ attendance_report_url }}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">Reporte de asistentes</a></li>
+  {{ block.super }}
+{% endblock %}

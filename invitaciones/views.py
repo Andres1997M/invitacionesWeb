@@ -28,6 +28,22 @@ def pantalla_gracias(request, invitacion, invitado, confirmacion):
     })
 
 
+def confirmaciones_cerradas(invitacion):
+    return bool(
+        invitacion.fecha_limite_rsvp
+        and timezone.localdate() >= invitacion.fecha_limite_rsvp
+    )
+
+
+def pantalla_cierre(request, invitacion, invitado):
+    return render(request, "invitaciones/gracias_confirmacion.html", {
+        "invitacion": invitacion,
+        "invitado": invitado,
+        "confirmacion": None,
+        "rsvp_cerrado": True,
+    })
+
+
 @never_cache
 def inicio(request):
     guest_token = (request.GET.get("invitado") or "").strip()
@@ -48,6 +64,8 @@ def inicio(request):
         confirmacion = invitado.confirmaciones.first()
         if confirmacion:
             return pantalla_gracias(request, invitado.invitacion, invitado, confirmacion)
+        if confirmaciones_cerradas(invitado.invitacion):
+            return pantalla_cierre(request, invitado.invitacion, invitado)
     return render(request, "invitaciones/inicio.html", {
         "invitacion": invitacion,
         "invitado": invitado,
@@ -75,10 +93,9 @@ def invitacion_publica(request, slug):
     confirmacion_previa = invitado.confirmaciones.first()
     if confirmacion_previa:
         return pantalla_gracias(request, invitacion, invitado, confirmacion_previa)
-    rsvp_cerrado = bool(
-        invitacion.fecha_limite_rsvp
-        and timezone.localdate() >= invitacion.fecha_limite_rsvp
-    )
+    rsvp_cerrado = confirmaciones_cerradas(invitacion)
+    if rsvp_cerrado:
+        return pantalla_cierre(request, invitacion, invitado)
     if request.method == "POST" and not rsvp_cerrado:
         form = ConfirmacionForm(request.POST, instance=confirmacion_previa, cupo_personas=invitado.cupo_personas)
         if form.is_valid():

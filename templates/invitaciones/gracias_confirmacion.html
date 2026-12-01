@@ -29,7 +29,10 @@
     <section class="thanks-content">
       <p class="thanks-heart" aria-hidden="true">♡</p>
       <p class="thanks-eyebrow">{{ invitado.nombre }}</p>
-      {% if confirmacion.estado == "asistire" %}
+      {% if rsvp_cerrado %}
+        <h1 id="thanks-title">Confirmaciones cerradas</h1>
+        <p class="thanks-message">Hemos recibido todas sus confirmaciones y no podemos estar más felices. Gracias por acompañarnos en este día tan especial. ¡Los esperamos!</p>
+      {% elif confirmacion.estado == "asistire" %}
         <h1 id="thanks-title">¡Gracias por confirmar!</h1>
         <p class="thanks-message">Agradecemos que nos acompañes. Nos alegra mucho compartir este día contigo.</p>
       {% else %}
